@@ -1,5 +1,6 @@
-import { type DetectionResult, type InsertDetectionResult } from "@shared/schema";
-import { randomUUID } from "crypto";
+import { detectionResults, type DetectionResult, type InsertDetectionResult } from "@shared/schema";
+import { db } from "./db";
+import { desc } from "drizzle-orm";
 
 export interface IStorage {
   getDetectionResults(): Promise<DetectionResult[]>;
@@ -7,33 +8,23 @@ export interface IStorage {
   deleteAllDetectionResults(): Promise<void>;
 }
 
-export class MemStorage implements IStorage {
-  private detectionResults: Map<string, DetectionResult>;
-
-  constructor() {
-    this.detectionResults = new Map();
-  }
-
+export class DatabaseStorage implements IStorage {
   async getDetectionResults(): Promise<DetectionResult[]> {
-    return Array.from(this.detectionResults.values()).sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
+    return await db.select().from(detectionResults).orderBy(desc(detectionResults.createdAt));
   }
 
-  async createDetectionResult(insertResult: InsertDetectionResult): Promise<DetectionResult> {
-    const id = randomUUID();
-    const result: DetectionResult = {
-      ...insertResult,
-      id,
-      createdAt: new Date(),
-    };
-    this.detectionResults.set(id, result);
-    return result;
+  async createDetectionResult(result: InsertDetectionResult): Promise<DetectionResult> {
+    const [created] = await db
+      .insert(detectionResults)
+      .values(result)
+      .returning();
+    return created;
   }
 
   async deleteAllDetectionResults(): Promise<void> {
-    this.detectionResults.clear();
+    await db.delete(detectionResults);
   }
+
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

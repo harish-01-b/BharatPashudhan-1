@@ -94,7 +94,7 @@ export default function DetectionResults() {
             >
               <div className="aspect-video bg-muted">
                 <img
-                  src={result.imageUrl}
+                  src={result.imageData}
                   alt={result.fileName}
                   className="w-full h-full object-cover"
                 />

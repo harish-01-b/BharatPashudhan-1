@@ -2,7 +2,10 @@ import { useState } from "react";
 import ImageUpload from "./image-upload.tsx";
 import CameraCapture from "./camera-capture.tsx";
 import DetectionResults from "./detection-results.tsx";
+import AnalyticsDashboard from "./analytics-dashboard.tsx";
+import ExportFunctionality from "./export-functionality.tsx";
 import { Card, CardContent } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   CloudUpload, 
   Camera, 
@@ -11,7 +14,10 @@ import {
   Percent, 
   Zap, 
   Smartphone, 
-  Lightbulb 
+  Lightbulb,
+  BarChart3,
+  History,
+  Download
 } from "lucide-react";
 
 export interface DetectionData {
@@ -152,8 +158,50 @@ export default function CowDetection() {
         </div>
       </div>
 
-      {/* Detection Results */}
-      <DetectionResults />
+      {/* Tabbed Content */}
+      <Tabs defaultValue="detection" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger value="detection" className="flex items-center space-x-2">
+            <Search className="h-4 w-4" />
+            <span>Detection</span>
+          </TabsTrigger>
+          <TabsTrigger value="results" className="flex items-center space-x-2">
+            <History className="h-4 w-4" />
+            <span>Results</span>
+          </TabsTrigger>
+          <TabsTrigger value="analytics" className="flex items-center space-x-2">
+            <BarChart3 className="h-4 w-4" />
+            <span>Analytics</span>
+          </TabsTrigger>
+          <TabsTrigger value="export" className="flex items-center space-x-2">
+            <Download className="h-4 w-4" />
+            <span>Export</span>
+          </TabsTrigger>
+        </TabsList>
+        
+        <TabsContent value="detection" className="space-y-0">
+          <div className="text-center py-8">
+            <h4 className="text-lg font-medium text-foreground mb-2">
+              Ready for Detection
+            </h4>
+            <p className="text-muted-foreground">
+              Use the upload or camera features above to start detecting livestock
+            </p>
+          </div>
+        </TabsContent>
+        
+        <TabsContent value="results">
+          <DetectionResults />
+        </TabsContent>
+        
+        <TabsContent value="analytics">
+          <AnalyticsDashboard />
+        </TabsContent>
+        
+        <TabsContent value="export">
+          <ExportFunctionality />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
